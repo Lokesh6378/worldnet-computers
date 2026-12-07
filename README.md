@@ -127,4 +127,3 @@ Set the official Instagram and Facebook Page URLs using
 Empty URLs stay hidden. Confirm that the configured `business.whatsappNumber`
 is registered on WhatsApp before publishing. Both chat buttons use this
 number and the configured welcome message.
-# worldnet-computers

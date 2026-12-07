@@ -13,10 +13,12 @@ function handleEntries(entries) {
   for (const entry of entries) {
     const callback = callbacks.get(entry.target);
     if (!callback) continue;
-    if (entry.isIntersecting) {
+    if (entry.isIntersecting && entry.intersectionRatio >= .15) {
       entering.push(entry);
     } else {
-      const above = entry.boundingClientRect.bottom <= (entry.rootBounds?.top ?? 0);
+      const { top, bottom } = entry.boundingClientRect;
+      const within = entry.rootBounds;
+      const above = (top + bottom) / 2 < (within ? (within.top + within.bottom) / 2 : 0);
       callback({ visible: false, from: above ? 'top' : 'bottom', stagger: 0 });
     }
   }
@@ -31,8 +33,8 @@ export function observeReveal(element, callback) {
     return () => {};
   }
   observer ??= new IntersectionObserver(handleEntries, {
-    rootMargin: '12px 0px 12px 0px',
-    threshold: 0,
+    rootMargin: '0px 0px -18px 0px',
+    threshold: .15,
   });
   callbacks.set(element, callback);
   observer.observe(element);

@@ -16,6 +16,7 @@ export default function BannerSlider({ slides, autoplay = { enabled: false, inte
   const reducedMotion = usePrefersReducedMotion();
   const [index, setIndex] = useState(0);
   const [direction, setDirection] = useState(1);
+  const [firstBanner, setFirstBanner] = useState(true);
   const [userPaused, setUserPaused] = useState(false);
   const [hovering, setHovering] = useState(false);
   const touch = useRef(null);
@@ -29,6 +30,7 @@ export default function BannerSlider({ slides, autoplay = { enabled: false, inte
   const userGo = (i) => {
     setUserPaused(true);
     if (i === index) return;
+    setFirstBanner(false);
     setDirection(i < index ? -1 : 1);
     go(i);
   };
@@ -36,6 +38,7 @@ export default function BannerSlider({ slides, autoplay = { enabled: false, inte
   useEffect(() => {
     if (!playing) return undefined;
     const t = setTimeout(() => {
+      setFirstBanner(false);
       setDirection(1);
       setIndex((i) => (i + 1) % count);
     }, autoplay.intervalMs || 6000);
@@ -71,6 +74,7 @@ export default function BannerSlider({ slides, autoplay = { enabled: false, inte
   return (
     <section
       className="hero"
+      data-intro={firstBanner ? 'true' : undefined}
       data-direction={direction < 0 ? 'backward' : 'forward'}
       aria-roledescription="carousel"
       aria-label="Featured banners"
@@ -97,56 +101,59 @@ export default function BannerSlider({ slides, autoplay = { enabled: false, inte
               aria-label={`${i + 1} of ${count}`}
               aria-hidden={!active}
             >
-              <SmartImage image={s.image} label={s.label} className="slide__media" eager={i === 0} sizes="100vw" />
-              <div className="slide__overlay">
-                <div className="container slide__content">
-                  <p className="slide__title">{s.title}</p>
-                  {s.text && <p className="slide__text">{s.text}</p>}
-                  {s.button && (
-                    <Link to={s.button.to} tabIndex={active ? undefined : -1} className="btn btn--light">{s.button.label}</Link>
-                  )}
-                </div>
+              <div className="slide__stage">
+                <SmartImage image={s.image} className="slide__media" eager={i === 0} sizes="100vw" />
               </div>
             </div>
           );
         })}
+        <div className="hero__curtain" aria-hidden="true">
+          <span>Worldnet Computers</span>
+        </div>
       </div>
 
-      <div className="hero__controls container">
-        <button type="button" className="icon-btn" onClick={() => userGo(index - 1)} aria-label="Previous slide">
-          <IconChevron dir="left" />
-        </button>
-
-        <div className="hero__dots">
-          {slides.map((s, i) => (
-            <button
-              key={s.label}
-              type="button"
-              className={`dot ${i === index ? 'is-active' : ''}`}
-              aria-label={`Show slide ${i + 1}: ${s.title}`}
-              aria-current={i === index ? 'true' : undefined}
-              onClick={() => userGo(i)}
-            >
-              <span aria-hidden="true" />
-            </button>
-          ))}
-        </div>
-
-        {canAutoplay && (
-          <button
-            ref={toggleRef}
-            type="button"
-            className="icon-btn"
-            onClick={() => setUserPaused((p) => !p)}
-            aria-label={userPaused ? 'Play slideshow' : 'Pause slideshow'}
-          >
-            {userPaused ? <IconPlay /> : <IconPause />}
+      <div className="hero__toolbar">
+        <div className="hero__controls">
+          <button type="button" className="icon-btn" onClick={() => userGo(index - 1)} aria-label="Previous slide">
+            <IconChevron dir="left" />
           </button>
-        )}
 
-        <button type="button" className="icon-btn" onClick={() => userGo(index + 1)} aria-label="Next slide">
-          <IconChevron dir="right" />
-        </button>
+          <div className="hero__dots">
+            {slides.map((s, i) => (
+              <button
+                key={s.label}
+                type="button"
+                className={`dot ${i === index ? 'is-active' : ''}`}
+                aria-label={`Show slide ${i + 1}: ${s.label}`}
+                aria-current={i === index ? 'true' : undefined}
+                onClick={() => userGo(i)}
+              >
+                <span aria-hidden="true" />
+              </button>
+            ))}
+          </div>
+
+          {canAutoplay && (
+            <button
+              ref={toggleRef}
+              type="button"
+              className="icon-btn"
+              onClick={() => setUserPaused((p) => !p)}
+              aria-label={userPaused ? 'Play slideshow' : 'Pause slideshow'}
+            >
+              {userPaused ? <IconPlay /> : <IconPause />}
+            </button>
+          )}
+
+          <button type="button" className="icon-btn" onClick={() => userGo(index + 1)} aria-label="Next slide">
+            <IconChevron dir="right" />
+          </button>
+        </div>
+        {slides[index].button && (
+          <Link to={slides[index].button.to} className="btn hero__action">
+            {slides[index].button.label}
+          </Link>
+        )}
       </div>
     </section>
   );

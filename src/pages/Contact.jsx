@@ -4,7 +4,7 @@ import ContactButtons from '../components/ContactButtons.jsx';
 import SocialLinks from '../components/SocialLinks.jsx';
 import Reveal from '../components/Reveal.jsx';
 import Backdrop from '../components/Backdrop.jsx';
-import { IconMap, IconPhone, IconClock } from '../components/Icons.jsx';
+import { IconMap, IconPhone } from '../components/Icons.jsx';
 import { isSet, contactLinks } from '../utils.js';
 
 export default function Contact() {
@@ -40,22 +40,14 @@ export default function Contact() {
                 ) : (
                   <p className="tbc">Phone number to be confirmed</p>
                 )}
+                {b.alternatePhone && <p><a href={`tel:${b.alternatePhone}`}>+91 96604 02352</a></p>}
               </div>
             </Reveal>
 
             <Reveal variant="mask" order={2}>
               <div className="info-card">
-                <span className="info-card__icon"><IconClock /></span>
-                <h2 className="info-card__title">Business hours</h2>
-                {b.hours.length ? (
-                  <dl className="hours">
-                    {b.hours.map((h) => (
-                      <div key={h.days}><dt>{h.days}</dt><dd>{h.time}</dd></div>
-                    ))}
-                  </dl>
-                ) : (
-                  <p className="tbc">Business hours to be confirmed</p>
-                )}
+                <h2 className="info-card__title">Email</h2>
+                <p><a href={`mailto:${b.email}`}>{b.email}</a></p>
               </div>
             </Reveal>
           </div>

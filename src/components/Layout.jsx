@@ -141,6 +141,7 @@ export default function Layout() {
               ) : (
                 <span className="tbc">Phone to be confirmed</span>
               )}
+              {b.email && <a href={`mailto:${b.email}`}>{b.email}</a>}
             </address>
             <SocialLinks />
           </div>
